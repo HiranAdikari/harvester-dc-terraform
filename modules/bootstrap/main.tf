@@ -2,15 +2,11 @@ terraform {
   required_providers {
     harvester = {
       source  = "harvester/harvester"
-      version = "~> 0.6.0"
-    }
-    helm = {
-      source  = "hashicorp/helm"
-      version = "~> 2.0"
+      version = "~> 1.7"
     }
     rancher2 = {
       source  = "rancher/rancher2"
-      version = "~> 3.0"
+      version = "~> 13.1"
     }
     tls = {
       source  = "hashicorp/tls"
@@ -41,7 +37,7 @@ resource "harvester_cloudinit_secret" "cloudinit" {
   user_data = templatefile("${path.module}/templates/cloud-init.yaml.tpl", {
     password         = var.vm_password,
     cluster_dns      = var.rancher_hostname,
-    rancher_password = var.rancher_admin_password,
+    rancher_password = var.bootstrap_password,
     ssh_public_key   = tls_private_key.bootstrap_key.public_key_openssh,
     node_index       = count.index,
     node_count       = var.node_count,
@@ -156,7 +152,10 @@ resource "harvester_ippool" "rancher_ips" {
   }
 }
 
-# Note: The Helm and Rancher2 bootstrap logic below would fail because the Helm provider cannot dynamically access the Masquerade Kubeconfig.
-# Because the user explicitly pointed out their cloud-init script gracefully handled Helm inside Harvester, we will pivot to that!
-# The user's cloud-init handles cert-manager and rancher installations.
-# Therefore, Phase 1 and 2 will connect directly to the resulting Rancher URL.
+# Rancher is installed inside the VM by cloud-init (cert-manager + Helm).
+# rancher2_bootstrap waits for Rancher to be reachable and sets the permanent admin
+# password. Re-run `terraform apply` if Rancher is still starting up on first attempt.
+resource "rancher2_bootstrap" "admin" {
+  initial_password = var.bootstrap_password
+  password         = var.rancher_admin_password
+}

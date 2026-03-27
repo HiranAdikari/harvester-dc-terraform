@@ -1,28 +1,27 @@
-variable "vm_memory" {
-  type        = string
-  description = "Memory for the Rancher VM"
-  default     = "8Gi"
-}
-
 variable "harvester_kubeconfig" {
   type        = string
   description = "Path to the Harvester kubeconfig file"
 }
 
-variable "vm_password" {
+variable "rancher_hostname" {
   type        = string
-  description = "Password for the VM default user"
-  sensitive   = true
+  description = "FQDN of the Rancher server"
 }
 
-variable "rancher_admin_password" {
+variable "rancher_lb_ip" {
   type        = string
-  description = "Bootstrap password for Rancher Admin user"
+  description = "IP of the Rancher server VM on the internal bridge network (used for CoreDNS host override)"
+  default     = "172.22.0.11"
+}
+
+variable "admin_token" {
+  type        = string
+  description = "Rancher admin API token (format: token-xxxxx:xxxxxxxxxx). Add to secrets.secret.tfvars."
   sensitive   = true
 }
 
 variable "image_url" {
   type        = string
-  description = "URL of the Ubuntu 22.04 LTS image"
-  default     = "https://cloud-images.ubuntu.com/jammy/20260219/jammy-server-cloudimg-amd64.img"
+  description = "Download URL of the Ubuntu 22.04 LTS cloud image"
+  default     = "https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img"
 }
