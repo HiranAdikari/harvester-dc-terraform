@@ -1,5 +1,6 @@
 # Terraform
 .terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 crash.log
@@ -12,6 +13,8 @@ _override.tf
 _override.tf.json
 .terraformrc
 terraform.rc
+schema.json
+*.tpl.bk
 
 # Secrets and Sensitive Data
 secrets/

@@ -1,0 +1,12 @@
+terraform {
+  required_providers {
+    rancher2 = {
+      source  = "rancher/rancher2"
+      version = "~> 13.1"
+    }
+    harvester = {
+      source  = "harvester/harvester"
+      version = "~> 1.7"
+    }
+  }
+}

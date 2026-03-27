@@ -4,13 +4,14 @@
 # Usage: ./tf.sh <action> --region <region> --layer <layer> [options] [-- <terraform args>]
 #
 # Actions:   apply | destroy | plan | output | init | fmt | validate
-# Layers:    bootstrap | rancher-auth | management | tenants  (or their 00-/01-/02-/03- prefix forms)
+# Layers:    bootstrap | management | asgardeo-auth | workloads | tenants | monitoring
+#            (or their 00-/02-/03-/04-/05-/06- prefix forms)
 #
 # Examples:
 #   ./tf.sh apply   --region lk --layer bootstrap
-#   ./tf.sh apply   --region lk --layer rancher-auth
 #   ./tf.sh plan    --region lk --layer management
-#   ./tf.sh destroy --region lk --layer management
+#   ./tf.sh apply   --region lk --layer asgardeo-auth
+#   ./tf.sh destroy --region lk --layer monitoring
 #   ./tf.sh apply   --region lk --layer bootstrap --skip-validate -- -target=module.rancher_bootstrap
 
 set -euo pipefail
@@ -30,11 +31,14 @@ sep()  { printf "%s────────────────────�
 # ── Layer → directory mapping ─────────────────────────────────────────────────
 layer_to_dir() {
   case "$1" in
-    bootstrap|00-bootstrap)        echo "00-bootstrap" ;;
-    rancher-auth|01-rancher-auth)  echo "01-rancher-auth" ;;
-    management|02-management)      echo "02-management" ;;
-    tenants|03-tenants)            echo "03-tenants" ;;
-    *) err "Unknown layer '$1'. Valid values: bootstrap, rancher-auth, management, tenants" ;;
+    bootstrap|00-bootstrap)           echo "00-bootstrap" ;;
+    management|02-management)         echo "02-management" ;;
+    asgardeo-auth|03-asgardeo-auth)   echo "03-asgardeo-auth" ;;
+    workloads|04-workloads)           echo "04-workloads" ;;
+    tenants|05-tenants)               echo "05-tenants" ;;
+    monitoring|06-monitoring)         echo "06-monitoring" ;;
+
+    *) err "Unknown layer '$1'. Valid values: bootstrap, management, asgardeo-auth, workloads, tenants, monitoring" ;;
   esac
 }
 
@@ -55,7 +59,7 @@ usage() {
 
   ${BOLD}Required:${RESET}
     --region <name>    Region directory (e.g. lk)
-    --layer  <name>    bootstrap | rancher-auth | management | tenants
+    --layer  <name>    bootstrap | management | asgardeo-auth | workloads | tenants | monitoring
 
   ${BOLD}Options:${RESET}
     --init             Force terraform init even if .terraform/ already exists
@@ -66,9 +70,9 @@ usage() {
 
   ${BOLD}Examples:${RESET}
     $(basename "$0") apply   --region lk --layer bootstrap
-    $(basename "$0") apply   --region lk --layer rancher-auth
     $(basename "$0") plan    --region lk --layer management
-    $(basename "$0") destroy --region lk --layer management
+    $(basename "$0") apply   --region lk --layer asgardeo-auth
+    $(basename "$0") destroy --region lk --layer monitoring
     $(basename "$0") apply   --region lk --layer bootstrap -- -target=module.rancher_bootstrap
 
 USAGE
